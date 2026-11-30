@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelFloppa (@pixelfloppa / floppapixel) — разработчик и автор проектов</title>
+  <meta name="description" content="Официальная пиксельная страница разработчика PixelFloppa (@pixelfloppa, floppapixel, impixelfloppa, Floppaputhon, Пиксельный Шлепа): плагины для Dolphy, FPV Bridge, игры, ESP32 и Telegram-канал pixelpelmens." />
+  <meta name="keywords" content="pixelfloppa, @pixelfloppa, floppapixel, impixelfloppa, Floppaputhon, Пиксельный Шлепа, pixelpelmens, Dolphy плагины, FPV Bridge" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: #111115;
+      --border: #3a3a45;
+      --border-light: #6e6e80;
+      --accent: #f5e6b8;
+      --accent-dark: #c9b37e;
+      --text: #f2f2f2;
+      --muted: #9a9aa8;
+    }
+
+    * {
+      box-sizing: border-box;
+      image-rendering: pixelated;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Press Start 2P', monospace;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.7;
+    }
+
+    /* Слой с летающими пельменями */
+    #pelmeni-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .pelmen {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.1s steps(2);
+      user-select: none;
+      filter: drop-shadow(0 4px 0 #000);
+    }
+
+    .pelmen:hover {
+      transform: scale(1.2) rotate(-8deg);
+    }
+
+    .pelmen:active {
+      transform: scale(0.85);
+    }
+
+    .pelmen.eaten {
+      animation: eatPop 0.28s steps(3) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes eatPop {
+      0% { transform: scale(1.25); opacity: 1; }
+      50% { transform: scale(1.5) rotate(15deg); opacity: 0.7; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    .nom-text {
+      position: fixed;
+      color: var(--accent);
+      font-size: 11px;
+      pointer-events: none;
+      z-index: 50;
+      text-shadow: 2px 2px 0 #000;
+      animation: floatUp 0.75s steps(6) forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-38px); opacity: 0; }
+    }
+
+    /* HUD счетчик пельменей */
+    .hud {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 30;
+      background: var(--panel);
+      border: 4px solid var(--border);
+      box-shadow: 0 0 0 4px #000;
+      padding: 10px 12px;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      font-family: inherit;
+      font-size: 9px;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .hud-btn:hover {
+      background: #fff;
+    }
+
+    /* Основной контейнер */
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 68px 16px 48px;
+    }
+
+    .pixel-box {
+      background: rgba(14, 14, 18, 0.92);
+      border: 4px solid var(--border);
+      box-shadow:
+        inset 0 0 0 4px #08080a,
+        0 6px 0 #000;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .hero {
+      text-align: center;
+    }
+
+    .avatar-frame {
+      width: 144px;
+      height: 144px;
+      margin: 0 auto 18px;
+      background: #000;
+      border: 4px solid var(--border-light);
+      box-shadow: 0 0 0 4px #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .avatar-frame img,
+    .avatar-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    h1 {
+      font-size: clamp(16px, 3.5vw, 22px);
+      margin: 0 0 10px;
+      color: var(--accent);
+      text-shadow: 3px 3px 0 #000;
+    }
+
+    .aliases {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .bio {
+      font-size: 11px;
+      color: var(--text);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h2 {
+      font-size: 13px;
+      color: var(--accent);
+      margin: 0 0 16px;
+      border-bottom: 4px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .pixel-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #181820;
+      color: var(--text);
+      text-decoration: none;
+      border: 4px solid var(--border);
+      padding: 12px 14px;
+      font-size: 10px;
+      transition: transform 0.08s steps(2), background 0.08s;
+    }
+
+    .pixel-link:hover {
+      background: #242430;
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .pixel-link span.tag {
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .projects-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 14px;
+    }
+
+    .projects-list li {
+      background: #0b0b0e;
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      font-size: 10px;
+    }
+
+    .projects-list strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Счетчик съеденных пельменей -->
+  <div class="hud">
+    <span>🥟 СЪЕДЕНО: <b id="eat-count">0</b></span>
+    <button class="hud-btn" id="respawn-btn" title="Сварить ещё пельменей">+ ЕЩЁ</button>
+  </div>
+
+  <!-- Слой с кликабельными пельменями -->
+  <div id="pelmeni-layer"></div>
+
+  <main class="container">
+    <section class="pixel-box hero">
+      <div class="avatar-frame" id="avatar-box">
+        <!-- Если загрузишь в репозиторий файл floppa.png, покажется твоя картинка. Если нет — сработает встроенный пиксельный Шлёпа -->
+        <img src="floppa.png" alt="PixelFloppa персонаж" onerror="renderFallbackFloppa(this)" />
+      </div>
+      <h1>PIXELFLOPPA</h1>
+      <div class="aliases">@pixelfloppa • floppapixel • impixelfloppa • Floppaputhon • Пиксельный Шлёпа</div>
+      <p class="bio">
+        Разработчик плагинов для Dolphy, утилит вроде FPV Bridge, Telegram-ботов, пиксельных 16×16 игр и DIY-проектов на ESP32. Кликай по пельменям вокруг, чтобы их съесть!
+      </p>
+    </section>
+
+    <section class="pixel-box">
+      <h2>&gt; СОЦСЕТИ И ССЫЛКИ</h2>
+      <div class="links-grid">
+        <a class="pixel-link" href="https://t.me/pixelpelmens" target="_blank" rel="noopener">
+          <span>📢 ТГ-КАНАЛ</span>
+          <span class="tag">@pixelpelmens</span>
+        </a>
+        <a class="pixel-link" href="https://t.me/PixelFloppa" target="_blank" rel="noopener">
+          <span>💬 ПРОФИЛЬ ТГ</span>
+          <span class="tag">@PixelFloppa</span>
+        </a>
+        <a class="pixel-link" href="https://youtube.com/@impixelfloppa?si=ELdPiTtvjnPk3Oil" target="_blank" rel="noopener">
+          <span>📺 YOUTUBE</span>
+          <span class="tag">@impixelfloppa</span>
+        </a>
+        <a class="pixel-link" href="https://www.tiktok.com/@pixelfloppa" target="_blank" rel="noopener">
+          <span>🎵 TIKTOK</span>
+          <span class="tag">@pixelfloppa</span>
+        </a>
+        <a class="pixel-link" href="https://github.com/floppapixel" target="_blank" rel="noopener">
+          <span>💻 GITHUB</span>
+          <span class="tag">floppapixel</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="pixel-box">
+      <h2>&gt; ПРОЕКТЫ И РАЗРАБОТКА</h2>
+      <ul class="projects-list">
+        <li>
+          <strong>Dolphy Plugins</strong>
+          Python-плагины, сетевые сканеры и утилиты для Android-мультитула Dolphy.
+        </li>
+        <li>
+          <strong>FPV Bridge</strong>
+          Утилита для подключения FPV-пульта (BetaFPV и др.) к Roblox и симуляторам как виртуальный геймпад или клавиатура.
+        </li>
+        <li>
+          <strong>Игры и 16×16 Pixel Art</strong>
+          Браузерные HTML/Canvas-игры, босс-файты и 3D-карты в Roblox Studio.
+        </li>
+        <li>
+          <strong>ESP32 &amp; Telegram Bots</strong>
+          Портативные метеостанции с OLED, BLE-радары и кастомные плагины для exteraGram / AyuGram.
+        </li>
+      </ul>
+    </section>
+
+    <div class="footer">
+      PIXELFLOPPA (FLOPPAPIXEL) • 16x16 PELMENI EDITION
+    </div>
+  </main>
+
+  <script>
+    // Встроенный пиксельный 16x16 арт Шлёпы в черном худи (если floppa.png еще не залит)
+    function renderFallbackFloppa(imgEl) {
+      const sprite = [
+        "................",
+        "..KK........KK..",
+        "..KPK......KPK..",
+        "...KPKKKKKKPK...",
+        "...KKKKKKKKKK...",
+        "..KKCCCCCCCCKK..",
+        "..KCWCCKKCCWCK..",
+        "..KCCCCKKCCCCK..",
+        "...KCCKKKKCCK...",
+        "..KKKKKKKKKKKK..",
+        ".KKKKKKKKKKKKKK.",
+        ".KK.KKKKKKKK.KK.",
+        ".CC.KKKKKKKK.CC.",
+        "....KKKKKKKK....",
+        "....KKK..KKK....",
+        "...KKKK..KKKK..."
+      ];
+      const colors = {
+        K: "#16161a",
+        P: "#e09f7d",
+        C: "#c88655",
+        W: "#ffffff"
+      };
+      let rects = "";
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const ch = sprite[y][x];
+          if (colors[ch]) {
+            rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${colors[ch]}"/>`;
+          }
+        }
+      }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
+      imgEl.outerHTML = svg;
+    }
+
+    // SVG пиксельного пельменя 16x16 в стиле твоей картинки
+    const pelmenSVG = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="#c9b37e" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2z"/>
+        <path fill="#f7eccb" d="M5 3h6v1h2v2h1v4h-1v2h-2v1H5v-1H3v-2H2V6h1V4h2V3z"/>
+        <path fill="#fff9e6" d="M5 4h5v1h2v3h-1V6H9V5H5V4z"/>
+        <path fill="#d8c38e" d="M5 9h2v1h2v1H7v1H5v-1H4V9h1zm4 1h2v1H9v-1z"/>
+      </svg>
+    `;
+
+    const layer = document.getElementById("pelmeni-layer");
+    const countEl = document.getElementById("eat-count");
+    const respawnBtn = document.getElementById("respawn-btn");
+    let eatenCount = Number(localStorage.getItem("floppa_pelmeni_eaten") || 0);
+    countEl.textContent = eatenCount;
+
+    // 8-битный звук поедания через Web Audio API
+    function playNomSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(320, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(680, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.11);
+      } catch (e) {}
+    }
+
+    function showNomText(x, y) {
+      const phrases = ["НЯМ! +1", "ВКУСНО! +1", "ХРУМ! +1", "ПЕЛЬМЕНЬ! +1"];
+      const el = document.createElement("div");
+      el.className = "nom-text";
+      el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+      el.style.left = (x - 24) + "px";
+      el.style.top = (y - 16) + "px";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 750);
+    }
+
+    function spawnPelmeni(amount = 14) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      for (let i = 0; i < amount; i++) {
+        const p = document.createElement("div");
+        p.className = "pelmen";
+        p.innerHTML = pelmenSVG;
+
+        // Раскидываем преимущественно по краям и свободным зонам экрана
+        let x, y;
+        if (Math.random() < 0.65 && w > 820) {
+          const leftSide = Math.random() < 0.5;
+          x = leftSide
+            ? Math.random() * Math.max(40, (w - 760) / 2 - 30)
+            : w - 60 - Math.random() * Math.max(40, (w - 760) / 2 - 30);
+        } else {
+          x = 12 + Math.random() * (w - 64);
+        }
+        y = 60 + Math.random() * (h - 120);
+
+        const rot = Math.floor(Math.random() * 360);
+        p.style.left = x + "px";
+        p.style.top = y + "px";
+        p.style.transform = `rotate(${rot}deg)`;
+
+        p.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (p.classList.contains("eaten")) return;
+          p.classList.add("eaten");
+          eatenCount++;
+          countEl.textContent = eatenCount;
+          localStorage.setItem("floppa_pelmeni_eaten", eatenCount);
+          playNomSound();
+          showNomText(e.clientX, e.clientY);
+          setTimeout(() => {
+            p.remove();
+            // Если все съели — автоматически подвариваем новую порцию через секунду
+            if (layer.children.length === 0) {
+              setTimeout(() => spawnPelmeni(12), 800);
+            }
+          }, 280);
+        });
+
+        layer.appendChild(p);
+      }
+    }
+
+    respawnBtn.addEventListener("click", () => spawnPelmeni(10));
+    spawnPelmeni(16);
+  </script>
+</body>
+</html>
