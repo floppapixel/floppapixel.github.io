@@ -13,14 +13,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050505;
-      --panel: #111115;
-      --border: #3a3a45;
-      --border-light: #6e6e80;
-      --accent: #f5e6b8;
-      --accent-dark: #c9b37e;
-      --text: #f2f2f2;
-      --muted: #9a9aa8;
+      --bg: #000000;
+      --panel: #0e0e0e;
+      --panel-hover: #1b1b1b;
+      --border: #2a2a2a;
+      --border-light: #4a4337;
+      --dough: #f5e6b3;
+      --dough-bright: #fff8d6;
+      --dough-shadow: #c9b478;
+      --fur: #c88248;
+      --fur-dark: #7a4a24;
+      --gold: #ffd84d;
+      --text: #f3ecd8;
+      --muted: #9e947e;
     }
 
     * {
@@ -39,12 +44,12 @@
       line-height: 1.7;
     }
 
-    /* Слой с летающими пельменями */
+    /* Слой с летающими пельменями ПОВЕРХ контейнера, но пропускает клики в пустых местах */
     #pelmeni-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 5;
+      z-index: 25;
       overflow: hidden;
     }
 
@@ -53,74 +58,72 @@
       width: 48px;
       height: 48px;
       pointer-events: auto;
+      touch-action: manipulation;
       cursor: pointer;
       transition: transform 0.1s steps(2);
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
       filter: drop-shadow(0 4px 0 #000);
     }
 
     .pelmen:hover {
-      transform: scale(1.2) rotate(-8deg);
-    }
-
-    .pelmen:active {
-      transform: scale(0.85);
+      transform: scale(1.18) rotate(-8deg);
     }
 
     .pelmen.eaten {
-      animation: eatPop 0.28s steps(3) forwards;
+      animation: eatPop 0.26s steps(3) forwards;
       pointer-events: none;
     }
 
     @keyframes eatPop {
       0% { transform: scale(1.25); opacity: 1; }
-      50% { transform: scale(1.5) rotate(15deg); opacity: 0.7; }
+      50% { transform: scale(1.5) rotate(18deg); opacity: 0.7; }
       100% { transform: scale(0); opacity: 0; }
     }
 
     .nom-text {
       position: fixed;
-      color: var(--accent);
-      font-size: 11px;
+      color: var(--dough-bright);
+      font-size: 10px;
       pointer-events: none;
-      z-index: 50;
+      z-index: 60;
       text-shadow: 2px 2px 0 #000;
-      animation: floatUp 0.75s steps(6) forwards;
+      animation: floatUp 0.7s steps(6) forwards;
     }
 
     @keyframes floatUp {
       0% { transform: translateY(0); opacity: 1; }
-      100% { transform: translateY(-38px); opacity: 0; }
+      100% { transform: translateY(-36px); opacity: 0; }
     }
 
     /* HUD счетчик пельменей */
     .hud {
       position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 30;
+      top: 10px;
+      right: 10px;
+      z-index: 40;
       background: var(--panel);
-      border: 4px solid var(--border);
+      border: 4px solid var(--border-light);
       box-shadow: 0 0 0 4px #000;
-      padding: 10px 12px;
-      font-size: 10px;
+      padding: 8px 10px;
+      font-size: 9px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .hud-btn {
-      background: var(--accent);
+      background: var(--dough);
       color: #000;
-      border: none;
+      border: 2px solid var(--dough-shadow);
       font-family: inherit;
-      font-size: 9px;
-      padding: 6px 8px;
+      font-size: 8px;
+      padding: 5px 7px;
       cursor: pointer;
     }
 
     .hud-btn:hover {
-      background: #fff;
+      background: var(--dough-bright);
     }
 
     /* Основной контейнер */
@@ -129,17 +132,17 @@
       z-index: 10;
       max-width: 760px;
       margin: 0 auto;
-      padding: 68px 16px 48px;
+      padding: 66px 14px 48px;
     }
 
     .pixel-box {
-      background: rgba(14, 14, 18, 0.92);
+      background: rgba(12, 12, 12, 0.94);
       border: 4px solid var(--border);
       box-shadow:
-        inset 0 0 0 4px #08080a,
+        inset 0 0 0 4px #050505,
         0 6px 0 #000;
-      padding: 22px;
-      margin-bottom: 22px;
+      padding: 20px;
+      margin-bottom: 20px;
     }
 
     .hero {
@@ -149,9 +152,9 @@
     .avatar-frame {
       width: 144px;
       height: 144px;
-      margin: 0 auto 18px;
+      margin: 0 auto 16px;
       background: #000;
-      border: 4px solid var(--border-light);
+      border: 4px solid var(--fur);
       box-shadow: 0 0 0 4px #000;
       display: flex;
       align-items: center;
@@ -168,61 +171,61 @@
     }
 
     h1 {
-      font-size: clamp(16px, 3.5vw, 22px);
+      font-size: clamp(16px, 3.8vw, 22px);
       margin: 0 0 10px;
-      color: var(--accent);
-      text-shadow: 3px 3px 0 #000;
+      color: var(--dough-bright);
+      text-shadow: 3px 3px 0 var(--fur-dark);
     }
 
     .aliases {
-      font-size: 10px;
+      font-size: 9px;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .bio {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--text);
       max-width: 600px;
       margin: 0 auto;
     }
 
     h2 {
-      font-size: 13px;
-      color: var(--accent);
-      margin: 0 0 16px;
+      font-size: 12px;
+      color: var(--dough);
+      margin: 0 0 14px;
       border-bottom: 4px solid var(--border);
       padding-bottom: 10px;
     }
 
     .links-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
     }
 
     .pixel-link {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #181820;
+      background: #141414;
       color: var(--text);
       text-decoration: none;
       border: 4px solid var(--border);
-      padding: 12px 14px;
+      padding: 12px 12px;
       font-size: 10px;
       transition: transform 0.08s steps(2), background 0.08s;
     }
 
     .pixel-link:hover {
-      background: #242430;
-      border-color: var(--accent);
-      color: var(--accent);
+      background: var(--panel-hover);
+      border-color: var(--dough);
+      color: var(--dough-bright);
       transform: translateY(-2px);
     }
 
     .pixel-link span.tag {
-      color: var(--muted);
+      color: var(--fur);
       font-size: 8px;
     }
 
@@ -231,28 +234,97 @@
       padding: 0;
       margin: 0;
       display: grid;
-      gap: 14px;
+      gap: 12px;
     }
 
     .projects-list li {
-      background: #0b0b0e;
-      border-left: 4px solid var(--accent);
+      background: #080808;
+      border-left: 4px solid var(--fur);
       padding: 10px 12px;
       font-size: 10px;
     }
 
     .projects-list strong {
-      color: var(--accent);
+      color: var(--dough);
       display: block;
       margin-bottom: 6px;
-      font-size: 11px;
+      font-size: 10px;
+    }
+
+    /* Мини-игра */
+    .game-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .game-stats {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 9px;
+      color: var(--dough);
+    }
+
+    #game-canvas {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 320 / 260;
+      background: #000;
+      border: 4px solid var(--border-light);
+      box-shadow: 0 0 0 4px #000;
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    .game-controls {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: #161616;
+      color: var(--dough-bright);
+      border: 4px solid var(--border);
+      font-family: inherit;
+      font-size: 10px;
+      padding: 12px 8px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .ctrl-btn:active,
+    .ctrl-btn.active {
+      background: var(--fur-dark);
+      border-color: var(--dough);
+    }
+
+    .ctrl-btn.fire {
+      background: var(--fur);
+      color: #000;
+      border-color: var(--dough);
+    }
+
+    .game-hint {
+      font-size: 8px;
+      color: var(--muted);
+      text-align: center;
     }
 
     .footer {
       text-align: center;
       font-size: 9px;
       color: var(--muted);
-      margin-top: 24px;
+      margin-top: 22px;
     }
   </style>
 </head>
@@ -260,8 +332,8 @@
 
   <!-- Счетчик съеденных пельменей -->
   <div class="hud">
-    <span>🥟 СЪЕДЕНО: <b id="eat-count">0</b></span>
-    <button class="hud-btn" id="respawn-btn" title="Сварить ещё пельменей">+ ЕЩЁ</button>
+    <span>🥟 <b id="eat-count">0</b></span>
+    <button class="hud-btn" id="respawn-btn">+ ЕЩЁ</button>
   </div>
 
   <!-- Слой с кликабельными пельменями -->
@@ -270,13 +342,12 @@
   <main class="container">
     <section class="pixel-box hero">
       <div class="avatar-frame" id="avatar-box">
-        <!-- Если загрузишь в репозиторий файл floppa.png, покажется твоя картинка. Если нет — сработает встроенный пиксельный Шлёпа -->
         <img src="floppa.png" alt="PixelFloppa персонаж" onerror="renderFallbackFloppa(this)" />
       </div>
       <h1>PIXELFLOPPA</h1>
       <div class="aliases">@pixelfloppa • floppapixel • impixelfloppa • Floppaputhon • Пиксельный Шлёпа</div>
       <p class="bio">
-        Разработчик плагинов для Dolphy, утилит вроде FPV Bridge, Telegram-ботов, пиксельных 16×16 игр и DIY-проектов на ESP32. Кликай по пельменям вокруг, чтобы их съесть!
+        Разработчик плагинов для Dolphy, утилит вроде FPV Bridge, Telegram-ботов, пиксельных 16×16 игр и DIY-проектов на ESP32. Кликай по пельменям вокруг, чтобы их съесть, а внизу сбивай лимиты!
       </p>
     </section>
 
@@ -328,37 +399,59 @@
       </ul>
     </section>
 
+    <!-- МИНИ-ИГРА 16x16 -->
+    <section class="pixel-box">
+      <h2>&gt; МИНИ-ИГРА: ПРОБЕЙ ЛИМИТЫ CLAUDE</h2>
+      <div class="game-wrap">
+        <div class="game-stats">
+          <span>СБИТО: <b id="g-score">0</b></span>
+          <span>РЕКОРД: <b id="g-best">0</b></span>
+          <span style="color:#ffd84d">16x16 ARCADE</span>
+        </div>
+        <canvas id="game-canvas" width="320" height="260"></canvas>
+        <div class="game-controls">
+          <button class="ctrl-btn" id="btn-left">◄</button>
+          <button class="ctrl-btn fire" id="btn-fire">🥟 ОГОНЬ</button>
+          <button class="ctrl-btn" id="btn-right">►</button>
+        </div>
+        <div class="game-hint">
+          Води пальцем/мышкой по экрану игры или используй кнопки (стрелки + пробел)
+        </div>
+      </div>
+    </section>
+
     <div class="footer">
       PIXELFLOPPA (FLOPPAPIXEL) • 16x16 PELMENI EDITION
     </div>
   </main>
 
   <script>
-    // Встроенный пиксельный 16x16 арт Шлёпы в черном худи (если floppa.png еще не залит)
+    // ====== 1. ЗАПАСНОЙ СПРАЙТ ШЛЁПЫ 16x16 В ПАЛИТРЕ КАРТИНКИ ======
     function renderFallbackFloppa(imgEl) {
       const sprite = [
         "................",
-        "..KK........KK..",
-        "..KPK......KPK..",
-        "...KPKKKKKKPK...",
+        ".DD..........DD.",
+        ".DPD........DPD.",
+        "..DPDKKKKKKDPD..",
         "...KKKKKKKKKK...",
         "..KKCCCCCCCCKK..",
-        "..KCWCCKKCCWCK..",
+        "..KCWCKKKKCWCK..",
         "..KCCCCKKCCCCK..",
         "...KCCKKKKCCK...",
         "..KKKKKKKKKKKK..",
         ".KKKKKKKKKKKKKK.",
-        ".KK.KKKKKKKK.KK.",
+        ".KK.KKKCCKKK.KK.",
         ".CC.KKKKKKKK.CC.",
         "....KKKKKKKK....",
         "....KKK..KKK....",
         "...KKKK..KKKK..."
       ];
       const colors = {
-        K: "#16161a",
-        P: "#e09f7d",
-        C: "#c88655",
-        W: "#ffffff"
+        K: "#191919",
+        D: "#3a2518",
+        P: "#e8a888",
+        C: "#c88248",
+        W: "#fff8d6"
       };
       let rects = "";
       for (let y = 0; y < 16; y++) {
@@ -369,17 +462,36 @@
           }
         }
       }
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
-      imgEl.outerHTML = svg;
+      imgEl.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
     }
 
-    // SVG пиксельного пельменя 16x16 в стиле твоей картинки
+    // ====== 2. ЗВУКИ 8-BIT ======
+    let audioCtx = null;
+    function playBeep(freqStart, freqEnd, dur = 0.09, type = "square", vol = 0.07) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + dur);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur + 0.02);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur + 0.02);
+      } catch (e) {}
+    }
+
+    // ====== 3. КЛИКАБЕЛЬНЫЕ ПЕЛЬМЕНИ ПО ЭКРАНУ ======
     const pelmenSVG = `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-        <path fill="#c9b37e" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2z"/>
-        <path fill="#f7eccb" d="M5 3h6v1h2v2h1v4h-1v2h-2v1H5v-1H3v-2H2V6h1V4h2V3z"/>
-        <path fill="#fff9e6" d="M5 4h5v1h2v3h-1V6H9V5H5V4z"/>
-        <path fill="#d8c38e" d="M5 9h2v1h2v1H7v1H5v-1H4V9h1zm4 1h2v1H9v-1z"/>
+        <path fill="#a89362" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2z"/>
+        <path fill="#f5e6b3" d="M5 3h6v1h2v2h1v4h-1v2h-2v1H5v-1H3v-2H2V6h1V4h2V3z"/>
+        <path fill="#fff8d6" d="M5 4h5v1h2v3h-1V6H9V5H5V4z"/>
+        <path fill="#c9b478" d="M5 9h2v1h2v1H7v1H5v-1H4V9h1zm4 1h2v1H9v-1z"/>
       </svg>
     `;
 
@@ -389,36 +501,18 @@
     let eatenCount = Number(localStorage.getItem("floppa_pelmeni_eaten") || 0);
     countEl.textContent = eatenCount;
 
-    // 8-битный звук поедания через Web Audio API
-    function playNomSound() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(320, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(680, ctx.currentTime + 0.09);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.11);
-      } catch (e) {}
-    }
-
     function showNomText(x, y) {
-      const phrases = ["НЯМ! +1", "ВКУСНО! +1", "ХРУМ! +1", "ПЕЛЬМЕНЬ! +1"];
+      const phrases = ["НЯМ! +1", "ХРУМ! +1", "ВКУСНО! +1", "ПЕЛЬМЕНЬ! +1"];
       const el = document.createElement("div");
       el.className = "nom-text";
       el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
-      el.style.left = (x - 24) + "px";
+      el.style.left = Math.max(8, Math.min(window.innerWidth - 90, x - 30)) + "px";
       el.style.top = (y - 16) + "px";
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 750);
+      setTimeout(() => el.remove(), 700);
     }
 
-    function spawnPelmeni(amount = 14) {
+    function spawnPelmeni(amount = 10) {
       const w = window.innerWidth;
       const h = window.innerHeight;
       for (let i = 0; i < amount; i++) {
@@ -426,47 +520,400 @@
         p.className = "pelmen";
         p.innerHTML = pelmenSVG;
 
-        // Раскидываем преимущественно по краям и свободным зонам экрана
+        // Раскидываем по краям, чтобы было удобно кликать и не мешать тексту
         let x, y;
-        if (Math.random() < 0.65 && w > 820) {
+        if (w > 820) {
           const leftSide = Math.random() < 0.5;
-          x = leftSide
-            ? Math.random() * Math.max(40, (w - 760) / 2 - 30)
-            : w - 60 - Math.random() * Math.max(40, (w - 760) / 2 - 30);
+          const margin = Math.max(50, (w - 760) / 2 - 20);
+          x = leftSide ? 8 + Math.random() * (margin - 48) : w - 56 - Math.random() * (margin - 48);
         } else {
-          x = 12 + Math.random() * (w - 64);
+          const edge = Math.random() < 0.7;
+          x = edge
+            ? (Math.random() < 0.5 ? 4 + Math.random() * 44 : w - 54 - Math.random() * 44)
+            : 20 + Math.random() * (w - 80);
         }
-        y = 60 + Math.random() * (h - 120);
+        y = 64 + Math.random() * (h - 140);
 
         const rot = Math.floor(Math.random() * 360);
         p.style.left = x + "px";
         p.style.top = y + "px";
         p.style.transform = `rotate(${rot}deg)`;
 
-        p.addEventListener("click", (e) => {
+        p.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
           e.stopPropagation();
           if (p.classList.contains("eaten")) return;
           p.classList.add("eaten");
           eatenCount++;
           countEl.textContent = eatenCount;
           localStorage.setItem("floppa_pelmeni_eaten", eatenCount);
-          playNomSound();
+          playBeep(320, 720, 0.09);
           showNomText(e.clientX, e.clientY);
           setTimeout(() => {
             p.remove();
-            // Если все съели — автоматически подвариваем новую порцию через секунду
             if (layer.children.length === 0) {
-              setTimeout(() => spawnPelmeni(12), 800);
+              setTimeout(() => spawnPelmeni(8), 900);
             }
-          }, 280);
+          }, 260);
         });
 
         layer.appendChild(p);
       }
     }
 
-    respawnBtn.addEventListener("click", () => spawnPelmeni(10));
-    spawnPelmeni(16);
+    respawnBtn.addEventListener("click", () => spawnPelmeni(8));
+    spawnPelmeni(10);
+
+    // ====== 4. МИНИ-ИГРА 16x16: СТРЕЛЯЕМ ПЕЛЬМЕНЯМИ В МОНЕТЫ "ЛИМИТЫ CLAUDE" ======
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    const scoreEl = document.getElementById("g-score");
+    const bestEl = document.getElementById("g-best");
+
+    let gScore = 0;
+    let gBest = Number(localStorage.getItem("floppa_claude_best") || 0);
+    bestEl.textContent = gBest;
+
+    // 16x16 спрайт Шлёпы (игрок)
+    const SPRITE_FLOPPA = [
+      "................",
+      ".DD..........DD.",
+      ".DPD........DPD.",
+      "..DPDKKKKKKDPD..",
+      "...KKKKKKKKKK...",
+      "..KKCCCCCCCCKK..",
+      "..KCWCKKKKCWCK..",
+      "..KCCCCKKCCCCK..",
+      "...KCCKKKKCCK...",
+      "..KKKKKKKKKKKK..",
+      ".KKKKKKKKKKKKKK.",
+      ".KK.KKKCCKKK.KK.",
+      ".CC.KKKKKKKK.CC.",
+      "....KKKKKKKK....",
+      "....KKK..KKK....",
+      "...KKKK..KKKK..."
+    ];
+    const PAL_FLOPPA = {
+      K: "#1e1e1e",
+      D: "#4a2e1b",
+      P: "#e8a888",
+      C: "#c88248",
+      W: "#fff8d6"
+    };
+
+    // 8x8 спрайт мини-пельменя (пуля)
+    const SPRITE_MINI_PELMEN = [
+      "..AAAA..",
+      ".ADDDDA.",
+      "ADBBBBDA",
+      "ADDDDDDA",
+      "ADDDDDDA",
+      "ADCSSSDA",
+      ".ADSSDA.",
+      "..AAAA.."
+    ];
+    const PAL_PELMEN = {
+      A: "#a89362",
+      D: "#f5e6b3",
+      B: "#fff8d6",
+      C: "#d4be85",
+      S: "#c9b478"
+    };
+
+    // 16x16 спрайт золотой монеты "Лимиты Claude"
+    const SPRITE_COIN = [
+      ".....OOOOOO.....",
+      "...OOYYYYYYOO...",
+      "..OYYBBBBBBYYO..",
+      ".OYBBYYYYYYBBYO.",
+      ".OYBYDDDDDDYBYO.",
+      "OYBYDYYYYYYDYBYO",
+      "OYBYDYBBBBYDYBYO",
+      "OYBYDYBYYYYDYBYO",
+      "OYBYDYBYYYYDYBYO",
+      "OYBYDYBBBBYDYBYO",
+      "OYBYDYYYYYYDYBYO",
+      ".OYBYDDDDDDYBYO.",
+      ".OYBBYYYYYYBBYO.",
+      "..OYYDDDDDDYYO..",
+      "...OOYYYYYYOO...",
+      ".....OOOOOO....."
+    ];
+    const PAL_COIN = {
+      O: "#7a460b",
+      D: "#c27d1a",
+      Y: "#f2b632",
+      B: "#fff08a"
+    };
+
+    function drawSprite(grid, pal, x, y, scale) {
+      for (let r = 0; r < grid.length; r++) {
+        const row = grid[r];
+        for (let c = 0; c < row.length; c++) {
+          const col = pal[row[c]];
+          if (col) {
+            ctx.fillStyle = col;
+            ctx.fillRect(Math.floor(x + c * scale), Math.floor(y + r * scale), scale, scale);
+          }
+        }
+      }
+    }
+
+    const player = {
+      x: 144,
+      y: 222,
+      w: 32,
+      h: 32,
+      speed: 3.4,
+      cooldown: 0
+    };
+
+    let bullets = [];
+    let coins = [];
+    let particles = [];
+    let popups = [];
+    let stars = Array.from({ length: 24 }, () => ({
+      x: Math.floor(Math.random() * 320),
+      y: Math.floor(Math.random() * 260),
+      s: Math.random() < 0.5 ? 2 : 1
+    }));
+
+    const keys = { left: false, right: false, fire: false };
+    let pointerActive = false;
+    let spawnTimer = 0;
+
+    function firePelmen() {
+      if (player.cooldown > 0) return;
+      bullets.push({
+        x: player.x + 8,
+        y: player.y - 10,
+        w: 16,
+        h: 16,
+        vy: -5.2
+      });
+      player.cooldown = 14;
+      playBeep(460, 260, 0.05, "square", 0.04);
+    }
+
+    function spawnCoin() {
+      const margin = 36;
+      coins.push({
+        x: margin + Math.random() * (canvas.width - margin * 2 - 32),
+        y: -36,
+        w: 32,
+        h: 32,
+        vy: 0.85 + Math.random() * 0.75 + Math.min(gScore * 0.015, 1.1),
+        swayPhase: Math.random() * Math.PI * 2,
+        swayAmp: 0.4 + Math.random() * 0.6
+      });
+    }
+
+    function burstGold(x, y) {
+      const cols = ["#fff08a", "#ffd84d", "#f2b632", "#c88248"];
+      for (let i = 0; i < 12; i++) {
+        particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: (Math.random() - 0.5) * 4.5,
+          life: 18 + Math.floor(Math.random() * 12),
+          color: cols[i % cols.length],
+          size: Math.random() < 0.5 ? 3 : 2
+        });
+      }
+    }
+
+    function addPopup(x, y, text) {
+      popups.push({ x, y, text, life: 36 });
+    }
+
+    // Управление с клавиатуры
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+      if (e.code === "Space") {
+        if (document.activeElement === document.body) e.preventDefault();
+        keys.fire = true;
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+      if (e.code === "Space") keys.fire = false;
+    });
+
+    // Управление кнопками под канвасом
+    function bindBtn(id, keyName) {
+      const btn = document.getElementById(id);
+      const on = (e) => { e.preventDefault(); keys[keyName] = true; btn.classList.add("active"); };
+      const off = () => { keys[keyName] = false; btn.classList.remove("active"); };
+      btn.addEventListener("pointerdown", on);
+      btn.addEventListener("pointerup", off);
+      btn.addEventListener("pointerleave", off);
+      btn.addEventListener("pointercancel", off);
+    }
+    bindBtn("btn-left", "left");
+    bindBtn("btn-right", "right");
+    bindBtn("btn-fire", "fire");
+
+    // Управление пальцем/мышью прямо по экрану игры
+    function movePlayerToClientX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const relX = ((clientX - rect.left) / rect.width) * canvas.width;
+      player.x = Math.max(4, Math.min(canvas.width - player.w - 4, relX - player.w / 2));
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      pointerActive = true;
+      movePlayerToClientX(e.clientX);
+      firePelmen();
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!pointerActive && e.pointerType === "touch") return;
+      if (pointerActive) movePlayerToClientX(e.clientX);
+    });
+    window.addEventListener("pointerup", () => { pointerActive = false; });
+
+    function updateGame() {
+      if (keys.left) player.x -= player.speed;
+      if (keys.right) player.x += player.speed;
+      player.x = Math.max(4, Math.min(canvas.width - player.w - 4, player.x));
+
+      if (player.cooldown > 0) player.cooldown--;
+      if (keys.fire || pointerActive) firePelmen();
+
+      spawnTimer--;
+      if (spawnTimer <= 0 && coins.length < 5) {
+        spawnCoin();
+        spawnTimer = Math.max(38, 78 - Math.floor(gScore * 0.7));
+      }
+
+      // Двигаем мини-пельмени
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        bullets[i].y += bullets[i].vy;
+        if (bullets[i].y < -20) bullets.splice(i, 1);
+      }
+
+      // Двигаем золотые монеты
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i];
+        c.y += c.vy;
+        c.swayPhase += 0.06;
+        c.x += Math.sin(c.swayPhase) * c.swayAmp;
+        c.x = Math.max(24, Math.min(canvas.width - c.w - 24, c.x));
+
+        // Проверка попадания
+        let hit = false;
+        for (let j = bullets.length - 1; j >= 0; j--) {
+          const b = bullets[j];
+          if (
+            b.x < c.x + c.w &&
+            b.x + b.w > c.x &&
+            b.y < c.y + c.h &&
+            b.y + b.h > c.y
+          ) {
+            bullets.splice(j, 1);
+            hit = true;
+            break;
+          }
+        }
+
+        if (hit) {
+          burstGold(c.x + 16, c.y + 16);
+          const labels = ["-ЛИМИТ!", "ПРОБИТО!", "NO LIMIT!", "+1"];
+          addPopup(c.x + 16, c.y + 8, labels[Math.floor(Math.random() * labels.length)]);
+          coins.splice(i, 1);
+          gScore++;
+          scoreEl.textContent = gScore;
+          if (gScore > gBest) {
+            gBest = gScore;
+            bestEl.textContent = gBest;
+            localStorage.setItem("floppa_claude_best", gBest);
+          }
+          playBeep(520, 980, 0.09, "square", 0.06);
+          continue;
+        }
+
+        if (c.y > canvas.height + 24) {
+          coins.splice(i, 1);
+        }
+      }
+
+      // Частицы
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      // Всплывающие надписи
+      for (let i = popups.length - 1; i >= 0; i--) {
+        popups[i].y -= 0.7;
+        popups[i].life--;
+        if (popups[i].life <= 0) popups.splice(i, 1);
+      }
+    }
+
+    function drawGame() {
+      // Черный фон
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Пиксельные точки на фоне в цвете теста
+      ctx.fillStyle = "#26221a";
+      for (const s of stars) {
+        ctx.fillRect(s.x, s.y, s.s, s.s);
+      }
+
+      // Золотые монеты + подпись "ЛИМИТЫ CLAUDE"
+      for (const c of coins) {
+        drawSprite(SPRITE_COIN, PAL_COIN, c.x, c.y, 2);
+        ctx.font = "bold 8px monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#000";
+        ctx.fillText("ЛИМИТЫ CLAUDE", Math.floor(c.x + 17), Math.floor(c.y + 42));
+        ctx.fillStyle = "#ffe066";
+        ctx.fillText("ЛИМИТЫ CLAUDE", Math.floor(c.x + 16), Math.floor(c.y + 41));
+      }
+
+      // Мини-пельмени (пули)
+      for (const b of bullets) {
+        drawSprite(SPRITE_MINI_PELMEN, PAL_PELMEN, b.x, b.y, 2);
+      }
+
+      // Игрок (Шлёпа 16x16)
+      drawSprite(SPRITE_FLOPPA, PAL_FLOPPA, player.x, player.y, 2);
+
+      // Частицы взрыва монеты
+      for (const pt of particles) {
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(Math.floor(pt.x), Math.floor(pt.y), pt.size, pt.size);
+      }
+
+      // Текст при попадании
+      ctx.font = "bold 9px monospace";
+      ctx.textAlign = "center";
+      for (const p of popups) {
+        ctx.fillStyle = "#000";
+        ctx.fillText(p.text, Math.floor(p.x + 1), Math.floor(p.y + 1));
+        ctx.fillStyle = "#fff8d6";
+        ctx.fillText(p.text, Math.floor(p.x), Math.floor(p.y));
+      }
+    }
+
+    function loop() {
+      updateGame();
+      drawGame();
+      requestAnimationFrame(loop);
+    }
+
+    spawnCoin();
+    loop();
   </script>
 </body>
 </html>
