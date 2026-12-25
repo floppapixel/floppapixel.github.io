@@ -5,932 +5,504 @@
   <meta name="yandex-verification" content="ea7919959661537a" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PixelFloppa (@pixelfloppa / floppapixel) — разработчик и автор проектов</title>
-  <meta name="description" content="Официальная пиксельная страница разработчика PixelFloppa (@pixelfloppa, floppapixel, impixelfloppa, Floppaputhon, Пиксельный Шлепа): плагины для Dolphy, FPV Bridge, игры, ESP32 и Telegram-канал pixelpelmens." />
-  <meta name="keywords" content="pixelfloppa, @pixelfloppa, floppapixel, impixelfloppa, Floppaputhon, Пиксельный Шлепа, pixelpelmens, Dolphy плагины, FPV Bridge" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #000000;
-      --panel: #0e0e0e;
-      --panel-hover: #1b1b1b;
-      --border: #2a2a2a;
-      --border-light: #4a4337;
-      --dough: #f5e6b3;
-      --dough-bright: #fff8d6;
-      --dough-shadow: #c9b478;
-      --fur: #c88248;
-      --fur-dark: #7a4a24;
-      --gold: #ffd84d;
-      --text: #f3ecd8;
-      --muted: #9e947e;
-    }
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>PixelFloppa — разработчик плагинов, утилит, DIY-железа и игр</title>
+  <meta name="description" content="Официальный сайт разработчика PixelFloppa (@pixelfloppa, floppapixel, impixelfloppa, Floppaputhon, Пиксельный Шлёпа): PixelAi для exteraGram, FPV Bridge, FPS+ для REDMAGIC, локальная панель для камер HC1703L, Dolphy, ESP32 и Telegram-канал @pixelpelmens." />
+  <meta name="keywords" content="pixelfloppa, @pixelfloppa, floppapixel, impixelfloppa, Floppaputhon, Пиксельный Шлепа, pixelpelmens, PixelAi, FPV Bridge, FPS+, exteraGram плагины, Dolphy, ESP32" />
+  <meta name="theme-color" content="#0c0b0a" />
 
-    * {
-      box-sizing: border-box;
-      image-rendering: pixelated;
-    }
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PixelFloppa — проекты, утилиты и пиксель-аркада" />
+  <meta property="og:description" content="Плагины для Telegram (PixelAi), мосты к железу (FPV Bridge), Android-утилиты (FPS+), автономные панели для IP-камер, DIY на ESP32 и игры." />
+  <meta property="og:url" content="https://floppapixel.github.io/" />
+  <meta property="og:image" content="https://floppapixel.github.io/favicon.png" />
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Press Start 2P', monospace;
-      overflow-x: hidden;
-      position: relative;
-      line-height: 1.7;
-    }
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
 
-    /* Слой с летающими пельменями ПОВЕРХ контейнера, но пропускает клики в пустых местах */
-    #pelmeni-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 25;
-      overflow: hidden;
-    }
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet" />
 
-    .pelmen {
-      position: absolute;
-      width: 48px;
-      height: 48px;
-      pointer-events: auto;
-      touch-action: manipulation;
-      cursor: pointer;
-      transition: transform 0.1s steps(2);
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      filter: drop-shadow(0 4px 0 #000);
-    }
+  <link rel="stylesheet" href="styles.css" />
 
-    .pelmen:hover {
-      transform: scale(1.18) rotate(-8deg);
-    }
-
-    .pelmen.eaten {
-      animation: eatPop 0.26s steps(3) forwards;
-      pointer-events: none;
-    }
-
-    @keyframes eatPop {
-      0% { transform: scale(1.25); opacity: 1; }
-      50% { transform: scale(1.5) rotate(18deg); opacity: 0.7; }
-      100% { transform: scale(0); opacity: 0; }
-    }
-
-    .nom-text {
-      position: fixed;
-      color: var(--dough-bright);
-      font-size: 10px;
-      pointer-events: none;
-      z-index: 60;
-      text-shadow: 2px 2px 0 #000;
-      animation: floatUp 0.7s steps(6) forwards;
-    }
-
-    @keyframes floatUp {
-      0% { transform: translateY(0); opacity: 1; }
-      100% { transform: translateY(-36px); opacity: 0; }
-    }
-
-    /* HUD счетчик пельменей */
-    .hud {
-      position: fixed;
-      top: 10px;
-      right: 10px;
-      z-index: 40;
-      background: var(--panel);
-      border: 4px solid var(--border-light);
-      box-shadow: 0 0 0 4px #000;
-      padding: 8px 10px;
-      font-size: 9px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .hud-btn {
-      background: var(--dough);
-      color: #000;
-      border: 2px solid var(--dough-shadow);
-      font-family: inherit;
-      font-size: 8px;
-      padding: 5px 7px;
-      cursor: pointer;
-    }
-
-    .hud-btn:hover {
-      background: var(--dough-bright);
-    }
-
-    /* Основной контейнер */
-    .container {
-      position: relative;
-      z-index: 10;
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 66px 14px 48px;
-    }
-
-    .pixel-box {
-      background: rgba(12, 12, 12, 0.94);
-      border: 4px solid var(--border);
-      box-shadow:
-        inset 0 0 0 4px #050505,
-        0 6px 0 #000;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    .hero {
-      text-align: center;
-    }
-
-    .avatar-frame {
-      width: 144px;
-      height: 144px;
-      margin: 0 auto 16px;
-      background: #000;
-      border: 4px solid var(--fur);
-      box-shadow: 0 0 0 4px #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .avatar-frame img,
-    .avatar-frame svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    h1 {
-      font-size: clamp(16px, 3.8vw, 22px);
-      margin: 0 0 10px;
-      color: var(--dough-bright);
-      text-shadow: 3px 3px 0 var(--fur-dark);
-    }
-
-    .aliases {
-      font-size: 9px;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .bio {
-      font-size: 10px;
-      color: var(--text);
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    h2 {
-      font-size: 12px;
-      color: var(--dough);
-      margin: 0 0 14px;
-      border-bottom: 4px solid var(--border);
-      padding-bottom: 10px;
-    }
-
-    .links-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 10px;
-    }
-
-    .pixel-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #141414;
-      color: var(--text);
-      text-decoration: none;
-      border: 4px solid var(--border);
-      padding: 12px 12px;
-      font-size: 10px;
-      transition: transform 0.08s steps(2), background 0.08s;
-    }
-
-    .pixel-link:hover {
-      background: var(--panel-hover);
-      border-color: var(--dough);
-      color: var(--dough-bright);
-      transform: translateY(-2px);
-    }
-
-    .pixel-link span.tag {
-      color: var(--fur);
-      font-size: 8px;
-    }
-
-    .projects-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      gap: 12px;
-    }
-
-    .projects-list li {
-      background: #080808;
-      border-left: 4px solid var(--fur);
-      padding: 10px 12px;
-      font-size: 10px;
-    }
-
-    .projects-list strong {
-      color: var(--dough);
-      display: block;
-      margin-bottom: 6px;
-      font-size: 10px;
-    }
-
-    /* Мини-игра */
-    .game-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .game-stats {
-      width: 100%;
-      max-width: 480px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 9px;
-      color: var(--dough);
-    }
-
-    #game-canvas {
-      width: 100%;
-      max-width: 480px;
-      aspect-ratio: 320 / 260;
-      background: #000;
-      border: 4px solid var(--border-light);
-      box-shadow: 0 0 0 4px #000;
-      touch-action: none;
-      cursor: crosshair;
-      display: block;
-    }
-
-    .game-controls {
-      width: 100%;
-      max-width: 480px;
-      display: grid;
-      grid-template-columns: 1fr 1.4fr 1fr;
-      gap: 8px;
-    }
-
-    .ctrl-btn {
-      background: #161616;
-      color: var(--dough-bright);
-      border: 4px solid var(--border);
-      font-family: inherit;
-      font-size: 10px;
-      padding: 12px 8px;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .ctrl-btn:active,
-    .ctrl-btn.active {
-      background: var(--fur-dark);
-      border-color: var(--dough);
-    }
-
-    .ctrl-btn.fire {
-      background: var(--fur);
-      color: #000;
-      border-color: var(--dough);
-    }
-
-    .game-hint {
-      font-size: 8px;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .footer {
-      text-align: center;
-      font-size: 9px;
-      color: var(--muted);
-      margin-top: 22px;
-    }
-  </style>
   <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "PixelFloppa",
-  "alternateName": ["@pixelfloppa", "floppapixel", "impixelfloppa", "Floppaputhon", "Пиксельный Шлёпа"],
-  "url": "https://floppapixel.github.io/",
-  "description": "Разработчик плагинов для Dolphy, утилиты FPV Bridge, Telegram-ботов, игр на HTML5/Canvas и Roblox Studio, а также DIY-проектов на ESP32.",
-  "sameAs": [
-    "https://github.com/floppapixel",
-    "https://t.me/pixelpelmens",
-    "https://t.me/PixelFloppa",
-    "https://www.tiktok.com/@pixelfloppa",
-    "https://youtube.com/@impixelfloppa"
-  ]
-}
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "PixelFloppa",
+    "alternateName": ["@pixelfloppa", "floppapixel", "impixelfloppa", "Floppaputhon", "Пиксельный Шлёпа"],
+    "url": "https://floppapixel.github.io/",
+    "image": "https://floppapixel.github.io/floppa.png",
+    "description": "Разработчик плагина PixelAi для exteraGram, утилиты FPV Bridge, Android-приложения FPS+, локальных веб-панелей для IP-камер, плагинов Dolphy, игр и DIY-проектов на ESP32.",
+    "sameAs": [
+      "https://github.com/floppapixel",
+      "https://t.me/pixelpelmens",
+      "https://t.me/PixelFloppa",
+      "https://www.tiktok.com/@pixelfloppa",
+      "https://youtube.com/@impixelfloppa"
+    ]
+  }
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
-  <!-- Счетчик съеденных пельменей -->
-  <div class="hud">
-    <span>🥟 <b id="eat-count">0</b></span>
-    <button class="hud-btn" id="respawn-btn">+ ЕЩЁ</button>
-  </div>
+  <!-- Интерактивный слой с пельменями -->
+  <div id="pelmeni-layer" aria-hidden="true"></div>
 
-  <!-- Слой с кликабельными пельменями -->
-  <div id="pelmeni-layer"></div>
+  <!-- Верхняя навигация -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="PixelFloppa — на главную">
+        <img class="brand-icon" src="favicon.png" alt="" width="32" height="32" />
+        <span class="brand-name">PIXELFLOPPA</span>
+      </a>
 
-  <main class="container">
-    <section class="pixel-box hero">
-      <div class="avatar-frame" id="avatar-box">
-        <img src="floppa.png" alt="PixelFloppa персонаж" onerror="renderFallbackFloppa(this)" />
+      <nav class="site-nav" aria-label="Разделы сайта">
+        <a href="#projects">Проекты</a>
+        <a href="#workshop">Стек и DIY</a>
+        <a href="#arcade">Аркада</a>
+        <a href="#links">Связь</a>
+      </nav>
+
+      <div class="pelmeni-hud" role="group" aria-label="Счётчик пельменей">
+        <span class="pelmeni-counter" title="Съедено пельменей">
+          <svg class="pelmen-mini-icon" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+            <path fill="#a89362" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2z"/>
+            <path fill="#f5e6b3" d="M5 3h6v1h2v2h1v4h-1v2h-2v1H5v-1H3v-2H2V6h1V4h2V3z"/>
+            <path fill="#fff8d6" d="M5 4h5v1h2v3h-1V6H9V5H5V4z"/>
+            <path fill="#c9b478" d="M5 9h2v1h2v1H7v1H5v-1H4V9h1zm4 1h2v1H9v-1z"/>
+          </svg>
+          <span id="eat-count" class="num">0</span>
+        </span>
+        <button type="button" class="hud-btn" id="respawn-btn" title="Подбросить ещё пельменей на экран">+ ещё</button>
       </div>
-      <h1>PIXELFLOPPA</h1>
-      <div class="aliases">@pixelfloppa • floppapixel • impixelfloppa • Floppaputhon • Пиксельный Шлёпа</div>
-      <p class="bio">
-        Разработчик плагинов для Dolphy, утилит вроде FPV Bridge, Telegram-ботов, пиксельных 16×16 игр и DIY-проектов на ESP32. Кликай по пельменям вокруг, чтобы их съесть, а внизу сбивай лимиты!
-      </p>
-    </section>
-
-    <section class="pixel-box">
-      <h2>&gt; СОЦСЕТИ И ССЫЛКИ</h2>
-      <div class="links-grid">
-        <a class="pixel-link" href="https://t.me/pixelpelmens" target="_blank" rel="noopener">
-          <span>📢 ТГ-КАНАЛ</span>
-          <span class="tag">@pixelpelmens</span>
-        </a>
-        <a class="pixel-link" href="https://t.me/PixelFloppa" target="_blank" rel="noopener">
-          <span>💬 ПРОФИЛЬ ТГ</span>
-          <span class="tag">@PixelFloppa</span>
-        </a>
-        <a class="pixel-link" href="https://youtube.com/@impixelfloppa?si=ELdPiTtvjnPk3Oil" target="_blank" rel="noopener">
-          <span>📺 YOUTUBE</span>
-          <span class="tag">@impixelfloppa</span>
-        </a>
-        <a class="pixel-link" href="https://www.tiktok.com/@pixelfloppa" target="_blank" rel="noopener">
-          <span>🎵 TIKTOK</span>
-          <span class="tag">@pixelfloppa</span>
-        </a>
-        <a class="pixel-link" href="https://github.com/floppapixel" target="_blank" rel="noopener">
-          <span>💻 GITHUB</span>
-          <span class="tag">floppapixel</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="pixel-box">
-      <h2>&gt; ПРОЕКТЫ И РАЗРАБОТКА</h2>
-      <ul class="projects-list">
-        <li>
-          <strong>Dolphy Plugins</strong>
-          Python-плагины, сетевые сканеры и утилиты для Android-мультитула Dolphy.
-        </li>
-        <li>
-          <strong>FPV Bridge</strong>
-          Утилита для подключения FPV-пульта (BetaFPV и др.) к Roblox и симуляторам как виртуальный геймпад или клавиатура.
-        </li>
-        <li>
-          <strong>Игры и 16×16 Pixel Art</strong>
-          Браузерные HTML/Canvas-игры, босс-файты и 3D-карты в Roblox Studio.
-        </li>
-        <li>
-          <strong>ESP32 &amp; Telegram Bots</strong>
-          Портативные метеостанции с OLED, BLE-радары и кастомные плагины для exteraGram / AyuGram.
-        </li>
-      </ul>
-    </section>
-
-    <!-- МИНИ-ИГРА 16x16 -->
-    <section class="pixel-box">
-      <h2>&gt; МИНИ-ИГРА: ПРОБЕЙ ЛИМИТЫ CLAUDE</h2>
-      <div class="game-wrap">
-        <div class="game-stats">
-          <span>СБИТО: <b id="g-score">0</b></span>
-          <span>РЕКОРД: <b id="g-best">0</b></span>
-          <span style="color:#ffd84d">16x16 ARCADE</span>
-        </div>
-        <canvas id="game-canvas" width="320" height="260"></canvas>
-        <div class="game-controls">
-          <button class="ctrl-btn" id="btn-left">◄</button>
-          <button class="ctrl-btn fire" id="btn-fire">🥟 ОГОНЬ</button>
-          <button class="ctrl-btn" id="btn-right">►</button>
-        </div>
-        <div class="game-hint">
-          Води пальцем/мышкой по экрану игры или используй кнопки (стрелки + пробел)
-        </div>
-      </div>
-    </section>
-
-    <div class="footer">
-      PIXELFLOPPA (FLOPPAPIXEL) • 16x16 PELMENI EDITION
     </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="mono">Vibeflopping · github.com/floppapixel</span>
+          </div>
+
+          <h1 class="hero-title">PixelFloppa</h1>
+
+          <p class="hero-lead">
+            Делаю плагины и AI-питомцев для Telegram, драйверные мосты к FPV-пультам, утилиты для Android без рута, автономные панели для железа и 16-битные игры.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">Смотреть проекты</a>
+            <a class="btn btn-secondary" href="https://t.me/pixelpelmens" target="_blank" rel="noopener">Канал @pixelpelmens</a>
+            <a class="btn btn-ghost" href="https://github.com/floppapixel" target="_blank" rel="noopener">GitHub</a>
+          </div>
+
+          <dl class="hero-facts" aria-label="Ключевые факты">
+            <div class="fact">
+              <dt>Публичных репо</dt>
+              <dd class="num" id="stat-repos">8</dd>
+            </div>
+            <div class="fact">
+              <dt>Звёзд на GitHub</dt>
+              <dd class="num" id="stat-stars">7</dd>
+            </div>
+            <div class="fact">
+              <dt>Основные языки</dt>
+              <dd class="mono-sm">Python · Kotlin · C</dd>
+            </div>
+            <div class="fact">
+              <dt>Платформы</dt>
+              <dd class="mono-sm">Android · Win · Linux</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Витрина с пиксель-артом Шлёпы -->
+        <div class="hero-stage-wrap">
+          <div class="floppa-stage" id="floppa-stage">
+            <div class="stage-grid" aria-hidden="true"></div>
+            <div class="stage-glow" aria-hidden="true"></div>
+
+            <div class="speech-bubble" id="floppa-bubble" role="status" aria-live="polite">
+              Кликни по мне — выдам пельмень
+            </div>
+
+            <button
+              type="button"
+              class="floppa-button"
+              id="floppa-interact"
+              aria-label="Погладить Пиксельного Шлёпу и получить пельмень"
+            >
+              <img
+                class="floppa-sprite"
+                src="floppa.png"
+                alt="Пиксель-арт персонажа PixelFloppa в чёрном худи и ботинках"
+                width="226"
+                height="420"
+                decoding="sync"
+                fetchpriority="high"
+              />
+            </button>
+
+            <div class="stage-floor" aria-hidden="true"></div>
+
+            <div class="stage-bar">
+              <span class="mono-xs">SPRITE: FLOPPA.PNG</span>
+              <span class="mono-xs stage-bar-right">PIXEL ART · 100% CRISP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПРОЕКТЫ -->
+    <section class="section" id="projects">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Проекты на GitHub</h2>
+            <p class="section-sub">Реальные инструменты, плагины и сборки, проверенные на живом железе.</p>
+          </div>
+
+          <div class="filter-tabs" role="tablist" aria-label="Фильтр проектов по категориям">
+            <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">Все</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="telegram">Telegram и AI</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="desktop-mobile">ПК и Android</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="hardware">Железо и DIY</button>
+          </div>
+        </div>
+
+        <div class="projects-grid" id="projects-grid">
+          <!-- 1. PixelAi -->
+          <article class="project-card project-featured" data-category="telegram" data-repo="PixelAi">
+            <div class="card-top">
+              <div class="card-badges">
+                <span class="lang-badge"><span class="lang-dot dot-python" aria-hidden="true"></span>Python</span>
+                <span class="chip">exteraGram / AyuGram</span>
+                <span class="chip">Оффлайн + AI</span>
+              </div>
+              <span class="repo-meta mono-xs" data-repo-stars>exteraGram 13.1.1+</span>
+            </div>
+
+            <h3>PixelAi</h3>
+            <p class="card-desc">
+              Пиксельный компаньон-тамагочи и полноценный AI-агент прямо поверх Telegram. Работает полностью оффлайн без API-ключа или с облачными и локальными GGUF-моделями.
+            </p>
+
+            <ul class="card-highlights">
+              <li>5 встроенных маскотов и редактор своих спрайтов 18×13 с экспортом скинов</li>
+              <li>Физика 60 FPS: посадка на пузыри сообщений, реакция на тряску и наклон</li>
+              <li>OpenRouter, DeepSeek, Anthropic, Groq, Ollama / llama.cpp и ротация до 10 ключей</li>
+              <li>4 мини-игры, магазин из 12 аксессуаров, песочница файлов и матрица прав AI</li>
+            </ul>
+
+            <div class="card-footer">
+              <a class="card-link" href="https://github.com/floppapixel/PixelAi" target="_blank" rel="noopener">Открыть репозиторий</a>
+              <span class="mono-xs">pixel_ai_pet.plugin</span>
+            </div>
+          </article>
+
+          <!-- 2. FPV Bridge -->
+          <article class="project-card" data-category="desktop-mobile hardware" data-repo="fpv-bridge">
+            <div class="card-top">
+              <div class="card-badges">
+                <span class="lang-badge"><span class="lang-dot dot-python" aria-hidden="true"></span>Python</span>
+                <span class="chip">Windows .exe</span>
+                <span class="chip">GPL-3.0</span>
+              </div>
+              <span class="repo-meta num" data-repo-stars>★ 3</span>
+            </div>
+
+            <h3>FPV Bridge</h3>
+            <p class="card-desc">
+              Превращает FPV-пульт (BetaFPV LiteRadio 2 SE и любой HID-джойстик) в клавиатуру через <code>SendInput</code> или виртуальный Xbox-геймпад для игр и симуляторов.
+            </p>
+
+            <ul class="card-highlights">
+              <li>Прямое чтение 19-байтовых HID-отчётов через <code>hid.dll</code> без зависаний SDL</li>
+              <li>Проверено в Roblox (FPV Drone Sim, MTC 4) и Tiny Whoop GO</li>
+              <li>Калибровка, экспоненты, мёртвые зоны, виртуальный пульт и 6 языков</li>
+            </ul>
+
+            <div class="card-footer">
+              <a class="card-link" href="https://github.com/floppapixel/fpv-bridge" target="_blank" rel="noopener">Открыть репозиторий</a>
+              <span class="mono-xs">HID · XInput</span>
+            </div>
+          </article>
+
+          <!-- 3. FPS+ -->
+          <article class="project-card" data-category="desktop-mobile" data-repo="FPS-plus">
+            <div class="card-top">
+              <div class="card-badges">
+                <span class="lang-badge"><span class="lang-dot dot-kotlin" aria-hidden="true"></span>Kotlin</span>
+                <span class="chip">Android · Shizuku</span>
+                <span class="chip">GPL-3.0</span>
+              </div>
+              <span class="repo-meta num" data-repo-stars>★ 4</span>
+            </div>
+
+            <h3>FPS+</h3>
+            <p class="card-desc">
+              Android-приложение для смартфонов REDMAGIC: через Shizuku (ADB Shell) включает системный флаг генерации кадров в играх — без root, ПК, рекламы и доступа в сеть.
+            </p>
+
+            <ul class="card-highlights">
+              <li>Управляет только <code>vendor.gpp.allgame.enable</code> с проверкой чтения обратно</li>
+              <li>Быстрый запуск GameHub, Winlator, DroidDeck, Roblox и Minecraft</li>
+              <li>Виджет на рабочий стол, пошаговый гайд и 5 языков интерфейса</li>
+            </ul>
+
+            <div class="card-footer">
+              <a class="card-link" href="https://github.com/floppapixel/FPS-plus" target="_blank" rel="noopener">Открыть репозиторий</a>
+              <span class="mono-xs">v1.0.1 · APK</span>
+            </div>
+          </article>
+
+          <!-- 4. EYEPLUS / YCC365 Local Panel -->
+          <article class="project-card" data-category="hardware" data-repo="eyepuls-ycc365-local-root">
+            <div class="card-top">
+              <div class="card-badges">
+                <span class="lang-badge"><span class="lang-dot dot-c" aria-hidden="true"></span>C · Python</span>
+                <span class="chip">ARMv7 Linux</span>
+                <span class="chip">Без облака</span>
+              </div>
+              <span class="repo-meta mono-xs" data-repo-stars>HC1703L</span>
+            </div>
+
+            <h3>YCC365 / HC1703L Local Panel</h3>
+            <p class="card-desc">
+              Автономная локальная веб-панель управления для IP-камер EYEPLUS / YCC365 Plus (Augentix HC1703L) с полной изоляцией от облака.
+            </p>
+
+            <ul class="card-highlights">
+              <li><code>camd</code> — статический ARMv7-бинарь на C, работает прямо на камере без ПК</li>
+              <li><code>camweb</code> — расширенная ПК-панель с HD-потоком, PTZ и банком аудио</li>
+              <li>Управление поворотом, звуком и настройками в домашней LAN-сети</li>
+            </ul>
+
+            <div class="card-footer">
+              <a class="card-link" href="https://github.com/floppapixel/eyepuls-ycc365-local-root" target="_blank" rel="noopener">Открыть репозиторий</a>
+              <span class="mono-xs">camd + camweb</span>
+            </div>
+          </article>
+
+          <!-- 5. Byehapp -->
+          <article class="project-card" data-category="desktop-mobile" data-repo="Byehapp">
+            <div class="card-top">
+              <div class="card-badges">
+                <span class="lang-badge"><span class="lang-dot dot-shell" aria-hidden="true"></span>Сетевые утилиты</span>
+                <span class="chip">Исходники</span>
+              </div>
+              <span class="repo-meta mono-xs" data-repo-stars>Archive</span>
+            </div>
+
+            <h3>Byehapp</h3>
+            <p class="card-desc">
+              Репозиторий с исходниками и сборкой сетевого проекта <code>ByeHAPdpi</code>.
+            </p>
+
+            <div class="card-footer">
+              <a class="card-link" href="https://github.com/floppapixel/Byehapp" target="_blank" rel="noopener">Открыть репозиторий</a>
+              <span class="mono-xs">ByeHAPdpi</span>
+            </div>
+          </article>
+
+          <!-- 6. Dolphy, ESP32 & 16x16 Games -->
+          <article class="project-card" data-category="hardware telegram">
+            <div class="card-top">
+              <div class="card-badges">
+                <span class="lang-badge"><span class="lang-dot dot-amber" aria-hidden="true"></span>DIY &amp; Игры</span>
+                <span class="chip">ESP32</span>
+                <span class="chip">Dolphy</span>
+              </div>
+              <span class="repo-meta mono-xs">Лаборатория</span>
+            </div>
+
+            <h3>Dolphy, ESP32 и 16×16 игры</h3>
+            <p class="card-desc">
+              Экспериментальные и прикладные разработки: Python-плагины для Android-мультитула Dolphy, портативные метеостанции с OLED, BLE-радары на ESP32, HTML5-игры и 3D-карты в Roblox Studio.
+            </p>
+
+            <div class="card-footer">
+              <a class="card-link" href="https://t.me/pixelpelmens" target="_blank" rel="noopener">Следить в Telegram</a>
+              <span class="mono-xs">DIY · Pixel Art</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- СТЕК И НАПРАВЛЕНИЯ -->
+    <section class="section section-tinted" id="workshop">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Чем занимаюсь</h2>
+            <p class="section-sub">От системных утилит и микроконтроллеров до пиксельной графики.</p>
+          </div>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar">
+            <h3>Плагины и AI-инструменты</h3>
+            <p>Модули для exteraGram и AyuGram, оффлайн-боты, работа с мульти-провайдерами LLM и локальными GGUF-моделями на телефоне.</p>
+          </div>
+          <div class="pillar">
+            <h3>Железо и embedded</h3>
+            <p>Прямой разбор HID-устройств на Windows, сборка статических ARMv7-бинарей под Linux, прошивки для ESP32 с OLED и BLE.</p>
+          </div>
+          <div class="pillar">
+            <h3>Android и Windows-утилиты</h3>
+            <p>Приложения на Kotlin / Jetpack Compose с Shizuku и компактные Windows-инструменты на Python, упакованные в один <code>.exe</code>.</p>
+          </div>
+          <div class="pillar">
+            <h3>Пиксель-арт и игры</h3>
+            <p>Собственные 16×16 спрайты, браузерные Canvas-аркады с 8-битным звуком через Web Audio API и прототипы в Roblox Studio.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- МИНИ-ИГРА -->
+    <section class="section" id="arcade">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Мини-игра: Пробей лимиты</h2>
+            <p class="section-sub">Управляй Пиксельным Шлёпой и сбивай падающие монеты лимитов залпом пельменей.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="sound-toggle" aria-pressed="true">Звук: вкл</button>
+        </div>
+
+        <div class="arcade-cabinet">
+          <div class="arcade-hud">
+            <div class="hud-metric">
+              <span class="hud-label">Сбито</span>
+              <strong class="num" id="g-score">0</strong>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label">Рекорд</span>
+              <strong class="num" id="g-best">0</strong>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label">Серия</span>
+              <strong class="num" id="g-streak">×1</strong>
+            </div>
+            <button type="button" class="btn btn-ghost btn-xs" id="game-reset">Сброс</button>
+          </div>
+
+          <div class="canvas-frame">
+            <canvas id="game-canvas" width="440" height="300" aria-label="Аркадная мини-игра Пробей лимиты"></canvas>
+          </div>
+
+          <div class="game-controls">
+            <button type="button" class="ctrl-btn" id="btn-left" aria-label="Двигаться влево">◄ Влево</button>
+            <button type="button" class="ctrl-btn ctrl-fire" id="btn-fire" aria-label="Выстрелить пельменем">Пельмень!</button>
+            <button type="button" class="ctrl-btn" id="btn-right" aria-label="Двигаться вправо">Вправо ►</button>
+          </div>
+
+          <p class="game-hint">
+            Клавиатура: <kbd>←</kbd> <kbd>→</kbd> или <kbd>A</kbd> <kbd>D</kbd>, огонь — <kbd>Пробел</kbd>. На телефоне можно просто водить пальцем прямо по экрану игры.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- СОЦСЕТИ И КОНТАКТЫ -->
+    <section class="section section-tinted" id="links">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Соцсети и связь</h2>
+            <p class="section-sub">Анонсы сборок, рабочие заметки и видео выходят в Telegram и на YouTube.</p>
+          </div>
+        </div>
+
+        <div class="social-grid">
+          <a class="social-card" href="https://t.me/pixelpelmens" target="_blank" rel="noopener">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5 2 12.5l7 2.5 2.5 6.5L15 17l5.5 4L21 5z"/><path d="M9 15 21 5"/></svg>
+            </span>
+            <span class="social-body">
+              <strong>Telegram-канал</strong>
+              <span class="mono-xs">@pixelpelmens</span>
+            </span>
+          </a>
+
+          <a class="social-card" href="https://t.me/PixelFloppa" target="_blank" rel="noopener">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span class="social-body">
+              <strong>Личный Telegram</strong>
+              <span class="mono-xs">@PixelFloppa</span>
+            </span>
+          </a>
+
+          <a class="social-card" href="https://github.com/floppapixel" target="_blank" rel="noopener">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            </span>
+            <span class="social-body">
+              <strong>GitHub</strong>
+              <span class="mono-xs">github.com/floppapixel</span>
+            </span>
+          </a>
+
+          <a class="social-card" href="https://youtube.com/@impixelfloppa?si=ELdPiTtvjnPk3Oil" target="_blank" rel="noopener">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="social-body">
+              <strong>YouTube</strong>
+              <span class="mono-xs">@impixelfloppa</span>
+            </span>
+          </a>
+
+          <a class="social-card" href="https://www.tiktok.com/@pixelfloppa" target="_blank" rel="noopener">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+            </span>
+            <span class="social-body">
+              <strong>TikTok</strong>
+              <span class="mono-xs">@pixelfloppa</span>
+            </span>
+          </a>
+
+          <a class="social-card" href="mailto:antixays@gmail.com">
+            <span class="social-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            </span>
+            <span class="social-body">
+              <strong>Почта</strong>
+              <span class="mono-xs">antixays@gmail.com</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <script>
-    // ====== 1. ЗАПАСНОЙ СПРАЙТ ШЛЁПЫ 16x16 В ПАЛИТРЕ КАРТИНКИ ======
-    function renderFallbackFloppa(imgEl) {
-      const sprite = [
-        "................",
-        ".DD..........DD.",
-        ".DPD........DPD.",
-        "..DPDKKKKKKDPD..",
-        "...KKKKKKKKKK...",
-        "..KKCCCCCCCCKK..",
-        "..KCWCKKKKCWCK..",
-        "..KCCCCKKCCCCK..",
-        "...KCCKKKKCCK...",
-        "..KKKKKKKKKKKK..",
-        ".KKKKKKKKKKKKKK.",
-        ".KK.KKKCCKKK.KK.",
-        ".CC.KKKKKKKK.CC.",
-        "....KKKKKKKK....",
-        "....KKK..KKK....",
-        "...KKKK..KKKK..."
-      ];
-      const colors = {
-        K: "#191919",
-        D: "#3a2518",
-        P: "#e8a888",
-        C: "#c88248",
-        W: "#fff8d6"
-      };
-      let rects = "";
-      for (let y = 0; y < 16; y++) {
-        for (let x = 0; x < 16; x++) {
-          const ch = sprite[y][x];
-          if (colors[ch]) {
-            rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${colors[ch]}"/>`;
-          }
-        }
-      }
-      imgEl.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
-    }
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="favicon.png" alt="" width="24" height="24" />
+        <span>PixelFloppa</span>
+      </div>
+      <p class="footer-aliases">
+        Также известен как: @pixelfloppa, floppapixel, impixelfloppa, Floppaputhon, Пиксельный Шлёпа
+      </p>
+      <p class="footer-note mono-xs">floppapixel.github.io</p>
+    </div>
+  </footer>
 
-    // ====== 2. ЗВУКИ 8-BIT ======
-    let audioCtx = null;
-    function playBeep(freqStart, freqEnd, dur = 0.09, type = "square", vol = 0.07) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + dur);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur + 0.02);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur + 0.02);
-      } catch (e) {}
-    }
-
-    // ====== 3. КЛИКАБЕЛЬНЫЕ ПЕЛЬМЕНИ ПО ЭКРАНУ ======
-    const pelmenSVG = `
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-        <path fill="#a89362" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2z"/>
-        <path fill="#f5e6b3" d="M5 3h6v1h2v2h1v4h-1v2h-2v1H5v-1H3v-2H2V6h1V4h2V3z"/>
-        <path fill="#fff8d6" d="M5 4h5v1h2v3h-1V6H9V5H5V4z"/>
-        <path fill="#c9b478" d="M5 9h2v1h2v1H7v1H5v-1H4V9h1zm4 1h2v1H9v-1z"/>
-      </svg>
-    `;
-
-    const layer = document.getElementById("pelmeni-layer");
-    const countEl = document.getElementById("eat-count");
-    const respawnBtn = document.getElementById("respawn-btn");
-    let eatenCount = Number(localStorage.getItem("floppa_pelmeni_eaten") || 0);
-    countEl.textContent = eatenCount;
-
-    function showNomText(x, y) {
-      const phrases = ["НЯМ! +1", "ХРУМ! +1", "ВКУСНО! +1", "ПЕЛЬМЕНЬ! +1"];
-      const el = document.createElement("div");
-      el.className = "nom-text";
-      el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
-      el.style.left = Math.max(8, Math.min(window.innerWidth - 90, x - 30)) + "px";
-      el.style.top = (y - 16) + "px";
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 700);
-    }
-
-    function spawnPelmeni(amount = 10) {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      for (let i = 0; i < amount; i++) {
-        const p = document.createElement("div");
-        p.className = "pelmen";
-        p.innerHTML = pelmenSVG;
-
-        // Раскидываем по краям, чтобы было удобно кликать и не мешать тексту
-        let x, y;
-        if (w > 820) {
-          const leftSide = Math.random() < 0.5;
-          const margin = Math.max(50, (w - 760) / 2 - 20);
-          x = leftSide ? 8 + Math.random() * (margin - 48) : w - 56 - Math.random() * (margin - 48);
-        } else {
-          const edge = Math.random() < 0.7;
-          x = edge
-            ? (Math.random() < 0.5 ? 4 + Math.random() * 44 : w - 54 - Math.random() * 44)
-            : 20 + Math.random() * (w - 80);
-        }
-        y = 64 + Math.random() * (h - 140);
-
-        const rot = Math.floor(Math.random() * 360);
-        p.style.left = x + "px";
-        p.style.top = y + "px";
-        p.style.transform = `rotate(${rot}deg)`;
-
-        p.addEventListener("pointerdown", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (p.classList.contains("eaten")) return;
-          p.classList.add("eaten");
-          eatenCount++;
-          countEl.textContent = eatenCount;
-          localStorage.setItem("floppa_pelmeni_eaten", eatenCount);
-          playBeep(320, 720, 0.09);
-          showNomText(e.clientX, e.clientY);
-          setTimeout(() => {
-            p.remove();
-            if (layer.children.length === 0) {
-              setTimeout(() => spawnPelmeni(8), 900);
-            }
-          }, 260);
-        });
-
-        layer.appendChild(p);
-      }
-    }
-
-    respawnBtn.addEventListener("click", () => spawnPelmeni(8));
-    spawnPelmeni(10);
-
-    // ====== 4. МИНИ-ИГРА 16x16: СТРЕЛЯЕМ ПЕЛЬМЕНЯМИ В МОНЕТЫ "ЛИМИТЫ CLAUDE" ======
-    const canvas = document.getElementById("game-canvas");
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-
-    const scoreEl = document.getElementById("g-score");
-    const bestEl = document.getElementById("g-best");
-
-    let gScore = 0;
-    let gBest = Number(localStorage.getItem("floppa_claude_best") || 0);
-    bestEl.textContent = gBest;
-
-    // 16x16 спрайт Шлёпы (игрок)
-    const SPRITE_FLOPPA = [
-      "................",
-      ".DD..........DD.",
-      ".DPD........DPD.",
-      "..DPDKKKKKKDPD..",
-      "...KKKKKKKKKK...",
-      "..KKCCCCCCCCKK..",
-      "..KCWCKKKKCWCK..",
-      "..KCCCCKKCCCCK..",
-      "...KCCKKKKCCK...",
-      "..KKKKKKKKKKKK..",
-      ".KKKKKKKKKKKKKK.",
-      ".KK.KKKCCKKK.KK.",
-      ".CC.KKKKKKKK.CC.",
-      "....KKKKKKKK....",
-      "....KKK..KKK....",
-      "...KKKK..KKKK..."
-    ];
-    const PAL_FLOPPA = {
-      K: "#1e1e1e",
-      D: "#4a2e1b",
-      P: "#e8a888",
-      C: "#c88248",
-      W: "#fff8d6"
-    };
-
-    // 8x8 спрайт мини-пельменя (пуля)
-    const SPRITE_MINI_PELMEN = [
-      "..AAAA..",
-      ".ADDDDA.",
-      "ADBBBBDA",
-      "ADDDDDDA",
-      "ADDDDDDA",
-      "ADCSSSDA",
-      ".ADSSDA.",
-      "..AAAA.."
-    ];
-    const PAL_PELMEN = {
-      A: "#a89362",
-      D: "#f5e6b3",
-      B: "#fff8d6",
-      C: "#d4be85",
-      S: "#c9b478"
-    };
-
-    // 16x16 спрайт золотой монеты "Лимиты Claude"
-    const SPRITE_COIN = [
-      ".....OOOOOO.....",
-      "...OOYYYYYYOO...",
-      "..OYYBBBBBBYYO..",
-      ".OYBBYYYYYYBBYO.",
-      ".OYBYDDDDDDYBYO.",
-      "OYBYDYYYYYYDYBYO",
-      "OYBYDYBBBBYDYBYO",
-      "OYBYDYBYYYYDYBYO",
-      "OYBYDYBYYYYDYBYO",
-      "OYBYDYBBBBYDYBYO",
-      "OYBYDYYYYYYDYBYO",
-      ".OYBYDDDDDDYBYO.",
-      ".OYBBYYYYYYBBYO.",
-      "..OYYDDDDDDYYO..",
-      "...OOYYYYYYOO...",
-      ".....OOOOOO....."
-    ];
-    const PAL_COIN = {
-      O: "#7a460b",
-      D: "#c27d1a",
-      Y: "#f2b632",
-      B: "#fff08a"
-    };
-
-    function drawSprite(grid, pal, x, y, scale) {
-      for (let r = 0; r < grid.length; r++) {
-        const row = grid[r];
-        for (let c = 0; c < row.length; c++) {
-          const col = pal[row[c]];
-          if (col) {
-            ctx.fillStyle = col;
-            ctx.fillRect(Math.floor(x + c * scale), Math.floor(y + r * scale), scale, scale);
-          }
-        }
-      }
-    }
-
-    const player = {
-      x: 144,
-      y: 222,
-      w: 32,
-      h: 32,
-      speed: 3.4,
-      cooldown: 0
-    };
-
-    let bullets = [];
-    let coins = [];
-    let particles = [];
-    let popups = [];
-    let stars = Array.from({ length: 24 }, () => ({
-      x: Math.floor(Math.random() * 320),
-      y: Math.floor(Math.random() * 260),
-      s: Math.random() < 0.5 ? 2 : 1
-    }));
-
-    const keys = { left: false, right: false, fire: false };
-    let pointerActive = false;
-    let spawnTimer = 0;
-
-    function firePelmen() {
-      if (player.cooldown > 0) return;
-      bullets.push({
-        x: player.x + 8,
-        y: player.y - 10,
-        w: 16,
-        h: 16,
-        vy: -5.2
-      });
-      player.cooldown = 14;
-      playBeep(460, 260, 0.05, "square", 0.04);
-    }
-
-    function spawnCoin() {
-      const margin = 36;
-      coins.push({
-        x: margin + Math.random() * (canvas.width - margin * 2 - 32),
-        y: -36,
-        w: 32,
-        h: 32,
-        vy: 0.85 + Math.random() * 0.75 + Math.min(gScore * 0.015, 1.1),
-        swayPhase: Math.random() * Math.PI * 2,
-        swayAmp: 0.4 + Math.random() * 0.6
-      });
-    }
-
-    function burstGold(x, y) {
-      const cols = ["#fff08a", "#ffd84d", "#f2b632", "#c88248"];
-      for (let i = 0; i < 12; i++) {
-        particles.push({
-          x,
-          y,
-          vx: (Math.random() - 0.5) * 4.5,
-          vy: (Math.random() - 0.5) * 4.5,
-          life: 18 + Math.floor(Math.random() * 12),
-          color: cols[i % cols.length],
-          size: Math.random() < 0.5 ? 3 : 2
-        });
-      }
-    }
-
-    function addPopup(x, y, text) {
-      popups.push({ x, y, text, life: 36 });
-    }
-
-    // Управление с клавиатуры
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
-      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
-      if (e.code === "Space") {
-        if (document.activeElement === document.body) e.preventDefault();
-        keys.fire = true;
-      }
-    });
-    window.addEventListener("keyup", (e) => {
-      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
-      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
-      if (e.code === "Space") keys.fire = false;
-    });
-
-    // Управление кнопками под канвасом
-    function bindBtn(id, keyName) {
-      const btn = document.getElementById(id);
-      const on = (e) => { e.preventDefault(); keys[keyName] = true; btn.classList.add("active"); };
-      const off = () => { keys[keyName] = false; btn.classList.remove("active"); };
-      btn.addEventListener("pointerdown", on);
-      btn.addEventListener("pointerup", off);
-      btn.addEventListener("pointerleave", off);
-      btn.addEventListener("pointercancel", off);
-    }
-    bindBtn("btn-left", "left");
-    bindBtn("btn-right", "right");
-    bindBtn("btn-fire", "fire");
-
-    // Управление пальцем/мышью прямо по экрану игры
-    function movePlayerToClientX(clientX) {
-      const rect = canvas.getBoundingClientRect();
-      const relX = ((clientX - rect.left) / rect.width) * canvas.width;
-      player.x = Math.max(4, Math.min(canvas.width - player.w - 4, relX - player.w / 2));
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      pointerActive = true;
-      movePlayerToClientX(e.clientX);
-      firePelmen();
-    });
-    canvas.addEventListener("pointermove", (e) => {
-      if (!pointerActive && e.pointerType === "touch") return;
-      if (pointerActive) movePlayerToClientX(e.clientX);
-    });
-    window.addEventListener("pointerup", () => { pointerActive = false; });
-
-    function updateGame() {
-      if (keys.left) player.x -= player.speed;
-      if (keys.right) player.x += player.speed;
-      player.x = Math.max(4, Math.min(canvas.width - player.w - 4, player.x));
-
-      if (player.cooldown > 0) player.cooldown--;
-      if (keys.fire || pointerActive) firePelmen();
-
-      spawnTimer--;
-      if (spawnTimer <= 0 && coins.length < 5) {
-        spawnCoin();
-        spawnTimer = Math.max(38, 78 - Math.floor(gScore * 0.7));
-      }
-
-      // Двигаем мини-пельмени
-      for (let i = bullets.length - 1; i >= 0; i--) {
-        bullets[i].y += bullets[i].vy;
-        if (bullets[i].y < -20) bullets.splice(i, 1);
-      }
-
-      // Двигаем золотые монеты
-      for (let i = coins.length - 1; i >= 0; i--) {
-        const c = coins[i];
-        c.y += c.vy;
-        c.swayPhase += 0.06;
-        c.x += Math.sin(c.swayPhase) * c.swayAmp;
-        c.x = Math.max(24, Math.min(canvas.width - c.w - 24, c.x));
-
-        // Проверка попадания
-        let hit = false;
-        for (let j = bullets.length - 1; j >= 0; j--) {
-          const b = bullets[j];
-          if (
-            b.x < c.x + c.w &&
-            b.x + b.w > c.x &&
-            b.y < c.y + c.h &&
-            b.y + b.h > c.y
-          ) {
-            bullets.splice(j, 1);
-            hit = true;
-            break;
-          }
-        }
-
-        if (hit) {
-          burstGold(c.x + 16, c.y + 16);
-          const labels = ["-ЛИМИТ!", "ПРОБИТО!", "NO LIMIT!", "+1"];
-          addPopup(c.x + 16, c.y + 8, labels[Math.floor(Math.random() * labels.length)]);
-          coins.splice(i, 1);
-          gScore++;
-          scoreEl.textContent = gScore;
-          if (gScore > gBest) {
-            gBest = gScore;
-            bestEl.textContent = gBest;
-            localStorage.setItem("floppa_claude_best", gBest);
-          }
-          playBeep(520, 980, 0.09, "square", 0.06);
-          continue;
-        }
-
-        if (c.y > canvas.height + 24) {
-          coins.splice(i, 1);
-        }
-      }
-
-      // Частицы
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.life--;
-        if (pt.life <= 0) particles.splice(i, 1);
-      }
-
-      // Всплывающие надписи
-      for (let i = popups.length - 1; i >= 0; i--) {
-        popups[i].y -= 0.7;
-        popups[i].life--;
-        if (popups[i].life <= 0) popups.splice(i, 1);
-      }
-    }
-
-    function drawGame() {
-      // Черный фон
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Пиксельные точки на фоне в цвете теста
-      ctx.fillStyle = "#26221a";
-      for (const s of stars) {
-        ctx.fillRect(s.x, s.y, s.s, s.s);
-      }
-
-      // Золотые монеты + подпись "ЛИМИТЫ CLAUDE"
-      for (const c of coins) {
-        drawSprite(SPRITE_COIN, PAL_COIN, c.x, c.y, 2);
-        ctx.font = "bold 8px monospace";
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#000";
-        ctx.fillText("ЛИМИТЫ CLAUDE", Math.floor(c.x + 17), Math.floor(c.y + 42));
-        ctx.fillStyle = "#ffe066";
-        ctx.fillText("ЛИМИТЫ CLAUDE", Math.floor(c.x + 16), Math.floor(c.y + 41));
-      }
-
-      // Мини-пельмени (пули)
-      for (const b of bullets) {
-        drawSprite(SPRITE_MINI_PELMEN, PAL_PELMEN, b.x, b.y, 2);
-      }
-
-      // Игрок (Шлёпа 16x16)
-      drawSprite(SPRITE_FLOPPA, PAL_FLOPPA, player.x, player.y, 2);
-
-      // Частицы взрыва монеты
-      for (const pt of particles) {
-        ctx.fillStyle = pt.color;
-        ctx.fillRect(Math.floor(pt.x), Math.floor(pt.y), pt.size, pt.size);
-      }
-
-      // Текст при попадании
-      ctx.font = "bold 9px monospace";
-      ctx.textAlign = "center";
-      for (const p of popups) {
-        ctx.fillStyle = "#000";
-        ctx.fillText(p.text, Math.floor(p.x + 1), Math.floor(p.y + 1));
-        ctx.fillStyle = "#fff8d6";
-        ctx.fillText(p.text, Math.floor(p.x), Math.floor(p.y));
-      }
-    }
-
-    function loop() {
-      updateGame();
-      drawGame();
-      requestAnimationFrame(loop);
-    }
-
-    spawnCoin();
-    loop();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
